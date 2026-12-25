@@ -6,7 +6,7 @@ base = Path(__file__).resolve().parents[1]
 
 def extract():
     sources = {}
-    for file in sorted((base/'studies').glob('A-*/A0[123]-*.ipynb')):
+    for file in sorted((base/'studies').glob('A-*/A0[123456]-*.ipynb')):
         for cell in nb.read(file,4).cells:
             if not cell.source.startswith("# Shared implementation"):
                 continue

@@ -83,8 +83,8 @@ def test_all_metrics():
 
 def test_reading_copies():
     assert Path("src/molml/dipole.py").read_text()==extract()
-    files = sorted(Path("studies").glob("A-*/A0[123]-*.ipynb"))
-    assert len(files)==3
+    files = sorted(Path("studies").glob("A-*/A0[123456]-*.ipynb"))
+    assert len(files)==6
     for f in files:
         book = nb.read(f,4)
         nb.validate(book)

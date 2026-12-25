@@ -416,3 +416,5 @@ For nitriles the change reverses sign. MAE increases from **1.691 to 1.853 D**, 
 **Transfer to dynamics.** Replace molecule ID with independent initial-condition ID when resampling a trajectory observable. A thousand nearby frames from one trajectory cannot establish the uncertainty of a branching fraction across trajectories. Decide which observation is independent before choosing either a split or a bootstrap.
 
 [Study home](https://github.com/Dilawars9/molecular-machine-learning/tree/main/studies/A-molecular-properties) · [Numerical results](https://github.com/Dilawars9/molecular-machine-learning/tree/main/runs)
+
+[Continue to A04 · Geometry and fingerprints](https://github.com/Dilawars9/molecular-machine-learning/blob/main/studies/A-molecular-properties/A04-geometry.md)

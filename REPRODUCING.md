@@ -4,7 +4,7 @@
 
 ## Colab
 
-Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs RDKit and ipywidgets, plus PySCF in A01. Each notebook loads the small public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
+Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs RDKit and ipywidgets, plus PySCF in A01 and A06. Each notebook loads the small public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
 
 A fresh runtime avoids stale imports after package changes. If a widget is blank, rerun setup and the widget cell in order. The separate static plots and numerical assertions do not depend on widget input. A hash mismatch should be investigated against the [manifest](data/manifest.json) before continuing.
 
@@ -44,8 +44,14 @@ The example assumes neutral, ordinary-valence H/C/N/O/F systems in this size reg
 
 ## Evidence and limitations
 
-- The initial local run executed all notebooks in separate kernels. A second replay outside the checkout fetched the pinned files and exercised alternate widget settings. The hosted Colab environment is a separate runtime.
+- The local runs executed all six notebooks in separate kernels. A second replay outside the checkout fetched the pinned files and exercised alternate widget settings. The hosted Colab environment is a separate runtime.
 - `tools/extract.py` regenerates the shared module from matching annotated cells. Use it after changing those cells. The tests also compare each reading copy with the notebook sources.
-- Two small files suffice for ordinary use. Only [rebuilding the sample](data/README.md) requires the original archive.
+- The original two files support A01–A03 and A05. A04 and A06 also read the 2.3 MB geometry archive. Only [rebuilding the sample](data/README.md) requires the original archive.
 - `runs/predictions.csv` contains 1,297 test molecules. `graph` is linear ridge on counts of graph environments, not a graph neural network. The `residual_D` column uses graph prediction minus reference. The nearest training neighbor uses Euclidean distance on training-standardized, nonconstant graph features. Ties may affect the identity selected.
 - Output bytes can change with plot fonts, library releases, BLAS and last-digit rounding. Tests compare numerical values with tolerances. The checks do not validate experimental accuracy, other chemical families, different quantum methods or new sampling regimes.
+
+## Replaying A04–A06
+
+Run `python tools/replay.py A04 A05 A06` from the checkout. These studies write separate files prefixed with their study identifier under [runs](runs/), or into the Colab working directory when launched independently. Each metrics file has a matching predictions file with the exact same 1,297 test IDs as A03. A05 also records training and validation MAEs for every size, model and seed. Test labels already inspected during A03 are reused for comparison.
+
+The `counts` model in A04 includes all 20 graph counts and matches A03's `graph` and A05's `ridge`. In A06, `elements` uses five elemental counts, `graph` uses all 20 and `per_atom` learns a response divided by heavy-atom count. All saved A06 predictions are reconstructed molecular responses in cubic bohr. The [transfer tests](tests/test_transfer.py) verify the atom lists, the raw coordinate example, the predictions and their derived errors.
