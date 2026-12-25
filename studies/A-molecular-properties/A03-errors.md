@@ -181,7 +181,7 @@ Mean, median constants (D) 2.488428393442623 2.2560000000000002
 
 Suppose a parser emits a second representation for every molecule, such as another SMILES ordering, and we split rows independently. A validation molecule might now have an identical training neighbor. To measure this effect cleanly, duplicate the **training pool only**, assign the two copies the same descriptor vector and label, and compare one-nearest-neighbor predictions. Keep a fixed query set. In the contaminated version each query is also available as its own training copy.
 
-For a query $x$ choose $j^*=\arg\min_j\sum_k((x_k-x_{jk})/s_k)^2$ and predict $y_{j^*}$. A zero distance does not guarantee that the label is the same because different structures can collide. A tie between a contaminated duplicate and a different isomer depends on neighbor order. This is a deliberately severe positive control for leakage.
+For a query $x$ choose $j^{\star}=\arg\min_j\sum_k((x_k-x_{jk})/s_k)^2$ and predict $y_{j^{\star}}$. A zero distance does not guarantee that the label is the same because different structures can collide. A tie between a contaminated duplicate and a different isomer depends on neighbor order. This is a deliberately severe positive control for leakage.
 
 ```python
 from sklearn.neighbors import NearestNeighbors

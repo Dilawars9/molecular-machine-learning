@@ -158,7 +158,7 @@ An array of shape `(3,)` aligns with the last dimension of `(3,1)`. Subtraction 
 
 For a centered design $Z$ and response $u$, ordinary least squares minimizes $\lVert Zw-u\rVert^2$. If $Zv=0$, then $w+c v$ makes exactly the same predictions for every $c$. Here the nitrile count vanishes throughout development. Also inspect elemental F and the count of C–F bonds. This property of the sampled chemistry may fail on other elements or charge states.
 
-Compute the mean and population standard deviation down the molecule axis. Define $s_j^2=n^{-1}\sum_i(A_{ij}-\bar A_j)^2$. For columns with $s_j>0$ take $Z_{ij}=(A_{ij}-\bar A_j)/s_j$. Drop constant columns and save the mask. The same training means, scales and mask will transform future molecules. Estimating these on future data would let that data influence training.
+Compute the mean and population standard deviation down the molecule axis. Define $s_j^2=n^{-1}\sum_i(A_{ij}-\bar A_j)^2$. For columns with $s_j\gt 0$ take $Z_{ij}=(A_{ij}-\bar A_j)/s_j$. Drop constant columns and save the mask. The same training means, scales and mask will transform future molecules. Estimating these on future data would let that data influence training.
 
 ```python
 center, scale = T.mean(axis=0), T.std(axis=0)
@@ -203,7 +203,7 @@ $$
 (Z^\mathsf T Z+\lambda I)w=Z^\mathsf T u.
 $$
 
-For a nonzero direction $v$, the Hessian satisfies $v^\mathsf T H v=2\lVert Zv\rVert^2+2\lambda\lVert v\rVert^2>0$ for $\lambda>0$. Even the direction exchanging weight between duplicate columns has positive curvature. Ridge selects a unique coefficient vector **in this feature system**. Duplicating a feature can still change the answer because splitting a coefficient equally between duplicates halves its squared penalty.
+For a nonzero direction $v$, the Hessian satisfies $v^\mathsf T H v=2\lVert Zv\rVert^2+2\lambda\lVert v\rVert^2\gt 0$ for $\lambda\gt 0$. Even the direction exchanging weight between duplicate columns has positive curvature. Ridge selects a unique coefficient vector **in this feature system**. Duplicating a feature can still change the answer because splitting a coefficient equally between duplicates halves its squared penalty.
 
 Check the derivative independently before using a solver. Taylor expanding $L(w\pm h e_j)$ cancels even powers in the difference. The centered difference has truncation error of order $h^2$ for a smooth function, and is exact in exact arithmetic for this quadratic. Very small $h$ eventually loses precision through subtraction.
 
@@ -330,7 +330,7 @@ Intercept, sum with intercept, target 1.2118857941861492 3.2680962871786 2.9603
 
 Read the installed implementation at the point where the singular values are transformed. This small inspection cell is diagnostic and does not call a private solver. The source may move between releases.
 
-Writing $Z=U\Sigma V^\mathsf T$ in thin SVD form gives $w=V\,\operatorname{diag}(\sigma_j/(\sigma_j^2+\lambda))U^\mathsf T u$. Multiplying once more by $Z$ shows that the fitted response along direction $U_j$ retains the fraction $\sigma_j^2/(\sigma_j^2+\lambda)$. Directions weakly supported by the data are suppressed first.
+Writing $Z=U\Sigma V^\mathsf T$ in thin SVD form gives $w=V \operatorname{diag}(\sigma_j/(\sigma_j^2+\lambda))U^\mathsf T u$. Multiplying once more by $Z$ shows that the fitted response along direction $U_j$ retains the fraction $\sigma_j^2/(\sigma_j^2+\lambda)$. Directions weakly supported by the data are suppressed first.
 
 ```python
 import inspect

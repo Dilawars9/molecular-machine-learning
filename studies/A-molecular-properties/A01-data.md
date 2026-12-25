@@ -78,7 +78,7 @@ For fixed nuclei, choose a common origin $\mathbf O$. Work in atomic units until
 
 $$
 \boldsymbol{\mu}(\mathbf O)=\sum_A Z_A(\mathbf R_A-\mathbf O)
--\int(\mathbf r-\mathbf O)\rho(\mathbf r)\,d^3r.
+-\int(\mathbf r-\mathbf O)\rho(\mathbf r) d^3r.
 $$
 
 Here $\rho$ counts electrons and integrates to $N_e$. Shifting the origin by $\mathbf a$ changes the answer by $-(\sum_A Z_A-N_e)\mathbf a$. A neutral molecule therefore gives a useful cancellation test. A charged molecule requires a specified origin. Under a rotation $Q$, a vector becomes $Q\boldsymbol\mu$ while the magnitude is unchanged because $Q^\mathsf T Q=I$.
