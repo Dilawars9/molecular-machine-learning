@@ -345,7 +345,13 @@ Per-atom penalty and reconstructed validation MAE 100.0 1.4916521928998672
 
 ## 6 · Measure error on molecules and within size groups
 
-MAE and RMSE remain in cubic bohr. For a scale-free comparison with a **fixed training reference**, compute $1-\mathrm{MAE}_{\mathrm{model}}/\mathrm{MAE}_{\mathrm{mean}}$ separately for each population. Zero matches that constant and a negative score is worse. This is an absolute-error skill score, distinct from the coefficient of determination.
+MAE and RMSE remain in cubic bohr. For a scale-free comparison with a **fixed training reference**, compute the following score separately for each population.
+
+$$
+S=1-\frac{\mathrm{MAE}_{\mathrm{model}}}{\mathrm{MAE}_{\mathrm{mean}}}.
+$$
+
+Zero matches that constant and a negative score is worse. This is an absolute-error skill score, distinct from the coefficient of determination.
 
 ```python
 rows=[]

@@ -104,5 +104,8 @@ def test_github_math():
         assert r'\operatorname' not in text, f
         for block in text.split('\n\n'):
             assert block.count('$') % 2 == 0, (f, block)
+            if '$$' not in block:
+                for inline in block.split('$')[1::2]:
+                    assert inline.count('}_') < 2, "Use display math for paired subscripts after braces"
             if '$$' in block:
                 assert block.startswith('$$\n') and block.endswith('\n$$'), (f, block)
