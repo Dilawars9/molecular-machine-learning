@@ -1,0 +1,20 @@
+{
+  "source_md5": {
+    "3195389": "ad1ebd51ee7f5b3a6e32e974e5d54012",
+    "3195404": "a361887bacb427b8a0ce7903d92a53b4",
+    "3195392": "c6581a03f673746528c57acfc6b79679"
+  },
+  "rdkit": "2025.09.3",
+  "excluded": 3062,
+  "rejected_in_sample": [
+    [
+      33017,
+      "repeated connectivity"
+    ]
+  ],
+  "example": 124996,
+  "files": {
+    "qm9.csv": "4476c52865859a67ced562da90583b4f48d0a97f697651c511041508162ebe22",
+    "record.xyz": "0fb92a2e4710529b60a6e5b27703e8dd67cebc5166a8bfad4c8650a382231ac7"
+  }
+}
