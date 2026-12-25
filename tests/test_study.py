@@ -97,3 +97,12 @@ def test_reading_copies():
         assert 'show_control(' in md and 'figures/' in md
         for img in re.findall(r'!\[.*?\]\((.*?)\)',md):
             assert (f.parent/img).is_file()
+
+def test_github_math():
+    for f in Path('studies').glob('*/*.md'):
+        text = re.sub(r'```.*?```','', f.read_text(), flags=re.S)
+        assert r'\operatorname' not in text, f
+        for block in text.split('\n\n'):
+            assert block.count('$') % 2 == 0, (f, block)
+            if '$$' in block:
+                assert block.startswith('$$\n') and block.endswith('\n$$'), (f, block)

@@ -226,7 +226,7 @@ $$
 \mathrm{bias}=\frac{1}{m}\sum_i e_i.
 $$
 
-Expand $e_i=(e_i-\bar e)+\bar e$. The cross term sums to zero, giving $\mathrm{RMSE}^2=\operatorname{Var}(e)+\bar e^2$ with divisor $m$. This separates a population-wide shift from residual spread. A small mean bias can still hide large individual errors. Percentage errors would be unstable near zero dipole.
+Expand $e_i=(e_i-\bar e)+\bar e$. The cross term sums to zero, giving $\mathrm{RMSE}^2=\mathrm{Var}(e)+\bar e^2$ with divisor $m$. This separates a population-wide shift from residual spread. A small mean bias can still hide large individual errors. Percentage errors would be unstable near zero dipole.
 
 ```python
 def metrics(e):

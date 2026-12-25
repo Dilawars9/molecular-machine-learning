@@ -276,7 +276,7 @@ def tune(A, y, train, valid):
 
 An augmented design stacks $\sqrt{\lambda}I$ below $Z$ and zeroes below $u$. Its squared residual is exactly the two terms of our loss. Solving that rectangular problem gives a useful check independent of the normal equations. Compare both with scikit-learn's SVD solver on exactly the same standardized design.
 
-If a library minimizes $\operatorname{MSE}+\gamma\lVert w\rVert^2$, multiplication by $n$ yields $\lambda=n\gamma$ in our convention. A penalty copied across libraries can therefore change with batch or training size. See [Ridge objective](https://scikit-learn.org/1.7/modules/generated/sklearn.linear_model.Ridge.html) and the [1.7.2 implementation](https://github.com/scikit-learn/scikit-learn/blob/1.7.2/sklearn/linear_model/_ridge.py).
+If a library minimizes $\mathrm{MSE}+\gamma\lVert w\rVert^2$, multiplication by $n$ yields $\lambda=n\gamma$ in our convention. A penalty copied across libraries can therefore change with batch or training size. See [Ridge objective](https://scikit-learn.org/1.7/modules/generated/sklearn.linear_model.Ridge.html) and the [1.7.2 implementation](https://github.com/scikit-learn/scikit-learn/blob/1.7.2/sklearn/linear_model/_ridge.py).
 
 ```python
 from sklearn.linear_model import Ridge
@@ -330,7 +330,7 @@ Intercept, sum with intercept, target 1.2118857941861492 3.2680962871786 2.9603
 
 Read the installed implementation at the point where the singular values are transformed. This small inspection cell is diagnostic and does not call a private solver. The source may move between releases.
 
-Writing $Z=U\Sigma V^\mathsf T$ in thin SVD form gives $w=V \operatorname{diag}(\sigma_j/(\sigma_j^2+\lambda))U^\mathsf T u$. Multiplying once more by $Z$ shows that the fitted response along direction $U_j$ retains the fraction $\sigma_j^2/(\sigma_j^2+\lambda)$. Directions weakly supported by the data are suppressed first.
+Writing $Z=U\Sigma V^\mathsf T$ in thin SVD form gives $w=V \mathrm{diag}(\sigma_j/(\sigma_j^2+\lambda))U^\mathsf T u$. Multiplying once more by $Z$ shows that the fitted response along direction $U_j$ retains the fraction $\sigma_j^2/(\sigma_j^2+\lambda)$. Directions weakly supported by the data are suppressed first.
 
 ```python
 import inspect
