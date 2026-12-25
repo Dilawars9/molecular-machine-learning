@@ -15,6 +15,7 @@ do
   curl -fLsS "https://ndownloader.figshare.com/files/$id" -o "/tmp/qm9-source/$id"
 done
 python tools/subset.py /tmp/qm9-source --out /tmp/qm9-example
+python tools/geometry.py /tmp/qm9-source/3195389 --out /tmp/qm9-example/geometry.npz
 diff -r -x README.md data /tmp/qm9-example
 ```
 
@@ -22,3 +23,9 @@ diff -r -x README.md data /tmp/qm9-example
 2. Order IDs by the SHA-256 hex digest of `sample1/` followed by the unpadded decimal ID. Read the first 5,400 candidates from the compressed stream, stopping selection at 5,000 eligible distinct connectivities. ID 33017 repeated an earlier connectivity. The manifest lists processing rejections before the cutoff.
 3. Reserve all 643 nitriles. Order the remaining 4,357 identities by the digest of `split1/` followed by identity. Cut at rounded 70% and 85%. Both tests use the same training and validation data. No target enters selection.
 4. Recheck file digests against [manifest.json](manifest.json). Preserve line endings when transferring files. The subset has its own sampling design. Its numbers should not be compared directly with leaderboard results on other splits.
+
+### Optimized structures and response
+
+A04 and A06 read `geometry.npz` from the same CC0 archive. [The extraction script](../tools/geometry.py) matches each record by GDB ID, first SMILES and dipole before recovering its Cartesian coordinates and field 7, the isotropic polarizability. `ids` follows the exact order in qm9.csv. For row i, take the slice from start[i] up to but excluding start[i+1] from both Z (atomic number) and R (positions in Å). The scalar alpha[i] is in cubic bohr. No electronic charges or orbital energies are used as inputs.
+
+The uncompressed NumPy archive has SHA-256 `259cd2d8cec213ef1ef85178ccc7b3edd560a7ea31c5f0fe689cf9b70f6cfc08`. The original manifest describes the first two files. Use the pinned NumPy version for byte-for-byte archive comparisons.
