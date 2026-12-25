@@ -1,0 +1,12 @@
+numpy==2.4.3
+scipy==1.16.3
+pandas==2.3.3
+matplotlib==3.10.6
+rdkit==2025.9.3
+pyscf==2.12.1
+scikit-learn==1.7.2
+ipywidgets==8.1.9
+ipykernel==7.4.0
+nbclient==0.11.0
+nbformat==5.11.1
+pytest>=8
