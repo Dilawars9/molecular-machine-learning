@@ -199,7 +199,9 @@ def test_foundation_notebook(key):
             for name,digest in re.findall(r'fetch\("([^"]+)","([a-z0-9]{64})"\)',cell.source):
                 assert sha256((Path("data")/name).read_bytes()).hexdigest()==digest
         else:
-            for formula in re.findall(r'\$\$?([^$]+?)\$\$?',cell.source):
+            for match in re.finditer(r'\$\$?([^$]+?)\$\$?',cell.source):
+                assert not cell.source[match.end():match.end()+1].isalpha()
+                formula = match[1]
                 assert r'\,' not in formula and '>' not in formula
     figures = re.findall(r'!\[.*?\]\((figures/.*?)\)',md)
     assert len(figures)>=2 and "widgets.interactive(" in md

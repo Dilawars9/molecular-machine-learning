@@ -307,7 +307,7 @@ $$
 k=\lceil(m+1)(1-\alpha)\rceil,\qquad q=s_{(k)}.
 $$
 
-Here $s_{(k)}$ is the $k$th smallest **calibration** score. If $k=m+1$, use an infinite radius. For finite $q$, a future score at most $q$ is equivalent to a label within the interval. Inclusive endpoints give conservative treatment of ties. Since a dipole magnitude is nonnegative, intersect the interval with its physical support.
+Here $s_{(k)}$ is the score at rank $k$ in the sorted **calibration** sample. If $k=m+1$, use an infinite radius. For finite $q$, a future score at most $q$ is equivalent to a label within the interval. Inclusive endpoints give conservative treatment of ties. Since a dipole magnitude is nonnegative, intersect the interval with its physical support.
 
 $$
 C(x)=[\max(0,f_7(x)-q),f_7(x)+q].
