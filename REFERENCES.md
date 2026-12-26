@@ -1,6 +1,6 @@
 # Data, methods and implementations
 
-[Study directory](studies/A-molecular-properties/) · [Reproduction](REPRODUCING.md)
+[Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Reproduction](REPRODUCING.md)
 
 ### A01 · Which physical quantity is being learned?
 
@@ -34,3 +34,25 @@
 ### A06 · Static response
 
 - Compare the [QM9 property ordering](https://doi.org/10.6084/m9.figshare.978904_D7) to [the extraction code](tools/geometry.py). For the independent derivative check see [PySCF core Hamiltonian and dipole routines](https://pyscf.org/_modules/pyscf/scf/hf.html).
+
+### B01 · Geometry, symmetry and electronic calculations
+
+- [IUPAC Gold Book, torsion angle](https://goldbook.iupac.org/terms/view/T06406). Compare the atom order and orientation with the projection formula used for ethanol.
+- Kabsch (1976). [A solution for the best rotation to relate two sets of vectors](https://doi.org/10.1107/S0567739476001873). Basis of the least-squares alignment in B01.
+- [PySCF SCF methods](https://pyscf.org/user/scf) and [the precise input generator](calculations/scans.py) document how this repository obtained its reference labels.
+
+### B02 · Kernel regression
+
+- [Scikit-learn RBF definition](https://scikit-learn.org/1.7/modules/generated/sklearn.metrics.pairwise.rbf_kernel.html) and [KernelRidge source](https://github.com/scikit-learn/scikit-learn/blob/1.7.2/sklearn/kernel_ridge.py). Match the Gaussian length scale and the sum-loss penalty before comparing solvers.
+- Unke et al. (2021). [Machine Learning Force Fields](https://doi.org/10.1021/acs.chemrev.0c01111). Context for extending energy interpolation to molecular forces.
+
+### B03 · Testing molecular surfaces
+
+- [Δ-machine learning for ethanol potentials](https://doi.org/10.1021/acs.jctc.4c00977). Compare the observables in a full-dimensional ethanol study with the rigid scan here.
+- Fu et al. [Forces are not Enough](https://arxiv.org/abs/2210.07237). Why a static prediction benchmark leaves dynamical behavior unresolved.
+
+### B04 · Uncertainty and acquisition
+
+- Rasmussen and Williams (2006). [Gaussian Processes for Machine Learning, chapter 2](https://gaussianprocess.org/gpml/chapters/RW2.pdf). Conditional Gaussian distributions and regression.
+- [Active learning in Gaussian process interpolation of potential energy surfaces](https://doi.org/10.1063/1.5051772). An application of adaptive design to molecular interaction energies.
+- [GaussianProcessRegressor source](https://github.com/scikit-learn/scikit-learn/blob/1.7.2/sklearn/gaussian_process/_gpr.py). Compare the covariance units of the diagonal term and the two triangular solves.

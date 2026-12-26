@@ -29,3 +29,7 @@ diff -r -x README.md data /tmp/qm9-example
 A04 and A06 read `geometry.npz` from the same CC0 archive. [The extraction script](../tools/geometry.py) matches each record by GDB ID, first SMILES and dipole before recovering its Cartesian coordinates and field 7, the isotropic polarizability. `ids` follows the exact order in qm9.csv. For row i, take the slice from start[i] up to but excluding start[i+1] from both Z (atomic number) and R (positions in Å). The scalar alpha[i] is in cubic bohr. No electronic charges or orbital energies are used as inputs.
 
 The uncompressed NumPy archive has SHA-256 `259cd2d8cec213ef1ef85178ccc7b3edd560a7ea31c5f0fe689cf9b70f6cfc08`. The original manifest describes the first two files. Use the pinned NumPy version for byte-for-byte archive comparisons.
+
+## Part B · Rigid potential surfaces
+
+[Formaldehyde](formaldehyde.csv) and [ethanol](ethanol.csv) are independent PySCF calculations for this project. Their IDs are local to each scan. They have no relationship to a QM9 row. The [calculation protocol](../calculations/README.md) gives atom ordering, units, definitions of zero energy and instructions to regenerate the files. [Settings and convergence](scans.json) are saved separately.

@@ -1,5 +1,11 @@
 # Molecular Machine Learning
 
+Ten executable investigations follow molecular calculations from electronic structure to tested predictions. Each includes the full derivation, Python code, computed results and an interactive Colab notebook. Start with a CPU and run the cells in order.
+
+[Part A · Molecular properties](studies/A-molecular-properties/) · [Part B · Potential surfaces](studies/B-potential-surfaces/) · [Reproduce](REPRODUCING.md) · [References](REFERENCES.md)
+
+## Part A · Molecular properties across chemical space
+
 **How much can a molecular graph tell us about a permanent dipole?**
 
 Two molecules below have exactly the same atom counts. Their computed dipole magnitudes differ by **20.74 D**. A model that sees only the formula must return the same prediction for both. What should we give it instead, and how can we tell whether the added information will help on a new family of molecules?
@@ -12,7 +18,7 @@ Two molecules below have exactly the same atom counts. Their computed dipole mag
 
 ## Follow the calculation
 
-The six notebooks form one investigation. Work from the density matrix to a tested model, or open any notebook independently. The Markdown copies contain the complete code, derivations, outputs and figures. In Colab, run all cells on a CPU to activate the controls. No GPU, Drive mount, API key or previous notebook session is required.
+The six Part A notebooks form one investigation. Work from the density matrix to a tested model, or open any notebook independently. The Markdown copies contain the complete code, derivations, outputs and figures. In Colab, run all cells on a CPU to activate the controls. No GPU, Drive mount, API key or previous notebook session is required.
 
 | Read on GitHub | What happens in the notebook | Run interactively |
 |---|---|---|
@@ -59,13 +65,39 @@ A forest made more accurate predictions on the random test than ridge with the s
 
 *The first stump splits at half a carbonyl, separating zero from one or more. The shaded region shows the range across three seeds at each training size.*
 
+## Part B · Learning ground-state potential surfaces
+
+**If two models reproduce the minimum, can they both predict a barrier?**
+
+We ran 441 rigid formaldehyde geometries and 72 rigid ethanol geometries at RHF/6-31G*. All 513 calculations converged. The formaldehyde scan combines C–O stretch with oxygen displacement out of the CH₂ plane. The ethanol scan rotates the hydroxyl group. [Inspect the geometries and reference protocol](calculations/).
+
+| Read on GitHub | What happens in the notebook | Run interactively |
+|---|---|---|
+| [B01 · Coordinates and symmetry](studies/B-potential-surfaces/B01-coordinates.md) | Build signed coordinates, align structures, cross the torsion seam and reproduce two PySCF energies. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/B-potential-surfaces/B01-coordinates.ipynb) |
+| [B02 · Kernel ridge regression](studies/B-potential-surfaces/B02-kernels.md) | Derive the kernel system, implement Cholesky prediction and change length scale, penalty and sampling density. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/B-potential-surfaces/B02-kernels.ipynb) |
+| [B03 · Honest extrapolation](studies/B-potential-surfaces/B03-extrapolation.md) | Move a withheld region and check errors, minima, curvature and ethanol torsional barriers. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/B-potential-surfaces/B03-extrapolation.ipynb) |
+| [B04 · Gaussian processes](studies/B-potential-surfaces/B04-acquisition.md) | Derive the posterior and compare variance, distance and random sampling with equal electronic budgets. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/B-potential-surfaces/B04-acquisition.ipynb) |
+
+![A planar formaldehyde cut and two predictions of the rigid ethanol torsional profile](studies/B-potential-surfaces/figures/B03-extrapolation-2.png)
+
+*Both ethanol fits use eleven energies. The reference rises by 2.158 kcal/mol from anti to 0°. Spreading the calculations around the circle gives 2.082 kcal/mol. Leaving a wide arc around 0° unsampled gives just 0.985 kcal/mol.*
+
+### Where the prediction breaks down
+
+- **Interpolation.** A 36-point kernel fit reached 0.00317 kcal/mol mean absolute error on 85 held-out geometries. Choosing its length and penalty used 80 additional validation energies. [Inspect all candidate fits](runs/B02-search.csv).
+- **Extrapolation.** For the same 22 geometries and 187 fitting energies, the error rose from 0.0267 to 0.0622 kcal/mol when the fit had to extend beyond the last sampled bond length. [Compare the masked regions](runs/B03-metrics.csv).
+- **Uncertainty.** With 40 selected energies, Gaussian process variance sampling gave 0.078 kcal/mol validation MAE and 2.655 kcal/mol MAE on the stretched-bond test strip, averaged over 12 starts. Nominal 95% intervals covered 95.5% and 68.9% respectively. [Inspect the acquisition decisions](runs/B04-paths.csv).
+
+Each experiment tests a specific choice on the same reference calculations. The errors measure agreement with a rigid electronic energy scan. They do not establish the accuracy of the underlying electronic method, a fully relaxed barrier or a trajectory. [Open the complete Part B index](studies/B-potential-surfaces/) for the matching predictions and interactive controls.
+
 ## Work with the evidence
 
 | Resource | Contents |
 |---|---|
-| [Study directory](studies/A-molecular-properties/) | Direct notebook downloads and interactive controls |
+| [Properties](studies/A-molecular-properties/) · [Surfaces](studies/B-potential-surfaces/) | Direct notebook downloads and interactive controls |
 | [Data provenance](data/) | Original record, source checksums, sampling decisions and exact split labels |
 | [Reusable Python](src/molml/dipole.py) | Feature queries, training-only scaling, ridge fit, prediction and tuning |
+| [Molecular coordinates](src/molml/surfaces.py) | Reusable formaldehyde, ethanol and dihedral functions |
 | [Results](runs/) | Each held-out prediction, signed residual, nearest training identity and summary metrics |
 | [Reproduction](REPRODUCING.md) | Reference environment, execution commands and validation boundaries |
 | [Tests](tests/test_study.py) | Numerical comparisons, invariance checks, held-out label isolation and artifact checks |

@@ -5,9 +5,11 @@ import nbformat as nb
 from nbclient import NotebookClient
 
 ROOT = Path(__file__).resolve().parents[1]
-folder = ROOT/'studies/A-molecular-properties'
+studies = ROOT/'studies'
 
 def export(book, path):
+    folder = path.parent
+    (folder/"figures").mkdir(exist_ok=True)
     chunks = []
     number = 0
     for cell in book.cells:
@@ -48,6 +50,10 @@ def run(path):
 
 if __name__ == "__main__":
     os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
-    for path in sorted(folder.glob('A*.ipynb')):
-        if len(sys.argv)==1 or path.name[:3] in sys.argv[1:]:
-            run(path)
+    books = {p.name[:3]:p for p in sorted(studies.glob("*/*[0-9][0-9]-*.ipynb"))}
+    chosen = sys.argv[1:] or list(books)
+    unknown = set(chosen) - set(books)
+    if unknown:
+        raise SystemExit(f"Unknown study IDs {sorted(unknown)}")
+    for key in chosen:
+        run(books[key])

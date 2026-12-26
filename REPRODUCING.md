@@ -1,10 +1,10 @@
-# Reproducing the dipole study
+# Reproducing Molecular Machine Learning
 
-[Study index](studies/A-molecular-properties/) · [Input manifest](data/manifest.json) · [References](REFERENCES.md)
+[Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Input manifest](data/manifest.json) · [References](REFERENCES.md)
 
 ## Colab
 
-Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs RDKit and ipywidgets, plus PySCF in A01 and A06. Each notebook loads the small public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
+Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs ipywidgets, RDKit in Part A, and PySCF in A01, A06 and B01. Each notebook loads the small public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
 
 A fresh runtime avoids stale imports after package changes. If a widget is blank, rerun setup and the widget cell in order. The separate static plots and numerical assertions do not depend on widget input. A hash mismatch should be investigated against the [manifest](data/manifest.json) before continuing.
 
@@ -44,9 +44,9 @@ The example assumes neutral, ordinary-valence H/C/N/O/F systems in this size reg
 
 ## Evidence and limitations
 
-- The local runs executed all six notebooks in separate kernels. A second replay outside the checkout fetched the pinned files and exercised alternate widget settings. The hosted Colab environment is a separate runtime.
+- The local runs executed all ten notebooks in separate kernels. A second replay outside the checkout fetched the pinned files and exercised alternate widget settings. The hosted Colab environment is a separate runtime.
 - `tools/extract.py` regenerates the shared module from matching annotated cells. Use it after changing those cells. The tests also compare each reading copy with the notebook sources.
-- The original two files support A01–A03 and A05. A04 and A06 also read the 2.3 MB geometry archive. Only [rebuilding the sample](data/README.md) requires the original archive.
+- In Part A, the original two files support A01–A03 and A05. A04 and A06 also read the 2.3 MB geometry archive. Only [rebuilding the sample](data/README.md) requires the original archive.
 - `runs/predictions.csv` contains 1,297 test molecules. `graph` is linear ridge on counts of graph environments, not a graph neural network. The `residual_D` column uses graph prediction minus reference. The nearest training neighbor uses Euclidean distance on training-standardized, nonconstant graph features. Ties may affect the identity selected.
 - Output bytes can change with plot fonts, library releases, BLAS and last-digit rounding. Tests compare numerical values with tolerances. The checks do not validate experimental accuracy, other chemical families, different quantum methods or new sampling regimes.
 
@@ -55,3 +55,21 @@ The example assumes neutral, ordinary-valence H/C/N/O/F systems in this size reg
 Run `python tools/replay.py A04 A05 A06` from the checkout. These studies write separate files prefixed with their study identifier under [runs](runs/), or into the Colab working directory when launched independently. Each metrics file has a matching predictions file with the exact same 1,297 test IDs as A03. A05 also records training and validation MAEs for every size, model and seed. Test labels already inspected during A03 are reused for comparison.
 
 The `counts` model in A04 includes all 20 graph counts and matches A03's `graph` and A05's `ridge`. In A06, `elements` uses five elemental counts, `graph` uses all 20 and `per_atom` learns a response divided by heavy-atom count. All saved A06 predictions are reconstructed molecular responses in cubic bohr. The [transfer tests](tests/test_transfer.py) verify the atom lists, the raw coordinate example, the predictions and their derived errors.
+
+## Replaying B01–B04
+
+From the same activated environment, run the following commands at the repository root.
+
+```bash
+python tools/replay.py B01 B02 B03 B04
+python -m pytest -q
+```
+
+The four notebooks check the same two CSV inputs. The [scan generation instructions](calculations/README.md) describe the optional full calculation. Ordinary replay uses the stored electronic energies. B01 recomputes two of them from atomic positions. B02–B04 fit the models and replace their own CSVs under [runs](runs/). When Colab runs a single notebook it writes to the current runtime directory.
+
+- B01 checks lengths, orientation, hydrogen permutation, alignment and periodicity. The source coordinate functions also live in [surfaces.py](src/molml/surfaces.py).
+- B02 records all 54 validation candidates and pointwise predictions for three selected models on the reduced grid. A row marked `design` is eligible for the largest design. Read the individual `fit_9`, `fit_36` and `fit_66` flags to identify which rows entered each fit. The densest cases have condition numbers above 100 billion. Use float64. Expect small platform differences.
+- B03 records the split indicators and predictions for formaldehyde and ethanol. Compare both blocked fits on their 22 common test points. The fitted ethanol profiles share the same anti reference.
+- B04 logs every acquisition, five evaluation budgets per path, and final means and standard deviations. Join `B04-final.csv` to `data/formaldehyde.csv` on `id`. Each seed uses the same eight starting points across policies. The 24 validation and 33 extrapolation labels are excluded from the acquisition pool. All energy columns in the model results use kcal/mol.
+
+The [Part B tests](tests/test_surfaces.py) recompute the numerical summaries from saved predictions, check the original grids and audit which geometries were available. Opening a Colab launch page verifies its destination. Execution in the hosted environment remains a separate check.
