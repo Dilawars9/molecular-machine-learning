@@ -184,7 +184,7 @@ A large angle at 10 fs could be increasing or decreasing. Measure a finite chang
 
 $$
 s_q(10)=\frac{q(10)-q(8)}{2\ \mathrm{fs}}
-=\frac{1}{2\ \mathrm{fs}}\int_{8}^{10}\dot q(t)\,dt.
+=\frac{1}{2\ \mathrm{fs}}\int_{8}^{10}\dot q(t)\mathrm{d}t.
 $$
 
 A secant averages the motion over an interval. A centered time derivative at 10 fs would require a frame after the forecast cutoff. Even a single such frame would make the predictor unavailable at the claimed time. Energies, hop records, terminal time and trajectory ID are absent from the inputs.

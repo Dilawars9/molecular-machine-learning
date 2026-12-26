@@ -187,3 +187,9 @@ def test_c_reading_copy_and_navigation(i):
     launch = "https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/"+book.as_posix()
     for text in (Path("README.md").read_text(),(studies/"README.md").read_text(),md):
         assert launch in text and book.with_suffix(".md").name in text
+
+    # These two spellings are altered by the GitHub Markdown preprocessor.
+    for cell in doc.cells:
+        if cell.cell_type=="markdown":
+            for formula in re.findall(r'\$\$?([^$]+?)\$\$?',cell.source):
+                assert r'\,' not in formula and '>' not in formula

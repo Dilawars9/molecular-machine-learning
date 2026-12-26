@@ -218,7 +218,7 @@ $$
 t=(x-\mu)V_q,\qquad \hat x=\mu+t V_q^T.
 $$
 
-The residual is orthogonal to the retained axes. The training sum of squared residuals equals $\sum_{j>q}s_j^2$. Test this identity and the eigenvalue equation. We orient each axis so its largest absolute loading is positive, solely for repeatable signs. Near equal singular values can make individual axes unstable even when their span is stable.
+The residual is orthogonal to the retained axes. The training sum of squared residuals equals $\sum_{j=q+1}^{\mathrm{rank}(Z)}s_j^2$. Test this identity and the eigenvalue equation. We orient each axis so its largest absolute loading is positive, solely for repeatable signs. Near equal singular values can make individual axes unstable even when their span is stable.
 
 ```python
 def pca(features):
