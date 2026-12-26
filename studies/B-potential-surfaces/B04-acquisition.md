@@ -107,12 +107,18 @@ Each squared distance is dimensionless. One length scale in either direction giv
 
 Take $n$ selected calculations with energies $y$ and $m$ query points with latent energies $f_q$. Denote the training covariance by $K$, the training-to-query block by $B$ and the query covariance by $D$. Independent observation noise with variance $\sigma_n^2$ contributes only to $C=K+\sigma_n^2 I$. In this example we do not posit physical noise in the electronic energies. A small diagonal regularizer will stabilize the numerical solve.
 
+Stack the selected observations above the query values in one joint vector. Specify its zero-mean Gaussian law by four covariance blocks.
+
 $$
-\begin{pmatrix}y\\ f_q\end{pmatrix}
-\sim\mathcal{N}\left(
-0,\begin{pmatrix}C&B\\ B^\mathsf{T}&D\end{pmatrix}
-\right).
+z=(y^\mathsf{T},f_q^\mathsf{T})^\mathsf{T},\qquad
+z\sim\mathcal{N}(0,J).
 $$
+
+$$
+J_{11}=C,\quad J_{12}=B,\quad J_{21}=B^\mathsf{T},\quad J_{22}=D.
+$$
+
+The top block row has $n$ rows. The lower one has $m$. The cross-covariance $B$ has shape $n\times m$. Its transpose in the lower left preserves symmetry.
 
 To derive the conditional distribution, subtract a linear prediction $Ay$ from $f_q$. Its residual has cross-covariance $B^\mathsf{T}-AC$ with $y$. Choose $A=B^\mathsf{T}C^{-1}$. The cross-covariance then vanishes. Because the residual and $y$ are jointly Gaussian they are independent. Expand the residual covariance to get
 
@@ -208,6 +214,37 @@ First observed geometry, energy and posterior SD [1.2 0. ] 0.0 0.000120000004964
 ```
 
 The library takes `alpha` in covariance units, so we multiply the jitter by the squared amplitude. Disabling its optimizer keeps the two priors identical. A different fitted kernel would test a different statistical model. See [the library's prediction code](https://github.com/scikit-learn/scikit-learn/blob/1.7.2/sklearn/gaussian_process/_gpr.py).
+
+### Assemble one joint Gaussian explicitly
+
+Use the first eight observations and three unobserved pool geometries. The four blocks appear in the same order as above. Predicting all three together lets us check the off-diagonal covariance too. For this small example the Schur complement can be compared with the full joint covariance transformed by the residual map. Both routes should give the same positive semidefinite matrix. Only the training block receives jitter.
+
+```python
+queries=np.setdiff1d(pool,first)[:3]
+C=amplitude**2*(R[np.ix_(first,first)]+jitter*np.eye(len(first)))
+B=amplitude**2*R[np.ix_(first,queries)]
+D=amplitude**2*R[np.ix_(queries,queries)]
+joint=np.block([[C,B],[B.T,D]])
+A=np.linalg.solve(C,B).T
+residual_map=np.column_stack([-A,np.eye(len(queries))])
+sigma=D-A@B
+mu3,sd3=posterior(first,target,queries)
+np.testing.assert_allclose(A@target,mu3,atol=1e-8)
+np.testing.assert_allclose(sigma,residual_map@joint@residual_map.T,atol=1e-8)
+np.testing.assert_allclose(sigma.diagonal(),sd3**2,atol=1e-8)
+assert np.linalg.eigvalsh(joint).min()>-1e-8
+assert np.linalg.eigvalsh(sigma).min()>-1e-8
+print("Joint matrix shape",joint.shape)
+print("Posterior covariance in (kcal/mol)²\n",sigma.round(4))
+```
+
+```text
+Joint matrix shape (11, 11)
+Posterior covariance in (kcal/mol)²
+ [[47.7712 32.8556 17.2953]
+ [32.8556 23.8832 13.7462]
+ [17.2953 13.7462  9.2489]]
+```
 
 ## 4 · Spend equal budgets
 
