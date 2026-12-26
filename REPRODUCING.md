@@ -1,10 +1,10 @@
 # Reproducing Molecular Machine Learning
 
-[Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Input manifest](data/manifest.json) · [References](REFERENCES.md)
+[Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Input manifest](data/manifest.json) · [References](REFERENCES.md)
 
 ## Colab
 
-Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs ipywidgets, RDKit in Part A, and PySCF in A01, A06 and B01. Each notebook loads the small public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
+Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs ipywidgets, RDKit in Part A, and PySCF in A01, A06 and B01. Each notebook loads public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
 
 A fresh runtime avoids stale imports after package changes. If a widget is blank, rerun setup and the widget cell in order. The separate static plots and numerical assertions do not depend on widget input. A hash mismatch should be investigated against the [manifest](data/manifest.json) before continuing.
 
@@ -44,7 +44,7 @@ The example assumes neutral, ordinary-valence H/C/N/O/F systems in this size reg
 
 ## Evidence and limitations
 
-- The local runs executed all ten notebooks in separate kernels. A second replay outside the checkout fetched the pinned files and exercised alternate widget settings. The hosted Colab environment is a separate runtime.
+- The local runs executed all fifteen notebooks in separate kernels. A second replay outside the checkout fetched the pinned files and exercised alternate widget settings. The hosted Colab environment is a separate runtime.
 - `tools/extract.py` regenerates the shared module from matching annotated cells. Use it after changing those cells. The tests also compare each reading copy with the notebook sources.
 - In Part A, the original two files support A01–A03 and A05. A04 and A06 also read the 2.3 MB geometry archive. Only [rebuilding the sample](data/README.md) requires the original archive.
 - `runs/predictions.csv` contains 1,297 test molecules. `graph` is linear ridge on counts of graph environments, not a graph neural network. The `residual_D` column uses graph prediction minus reference. The nearest training neighbor uses Euclidean distance on training-standardized, nonconstant graph features. Ties may affect the identity selected.
@@ -73,3 +73,21 @@ The four notebooks check the same two CSV inputs. The [scan generation instructi
 - B04 logs every acquisition, five evaluation budgets per path, and final means and standard deviations. Join `B04-final.csv` to `data/formaldehyde.csv` on `id`. Each seed uses the same eight starting points across policies. The 24 validation and 33 extrapolation labels are excluded from the acquisition pool. All energy columns in the model results use kcal/mol.
 
 The [Part B tests](tests/test_surfaces.py) recompute the numerical summaries from saved predictions, check the original grids and audit which geometries were available. Opening a Colab launch page verifies its destination. Execution in the hosted environment remains a separate check.
+
+## Replaying C01–C05
+
+Run these commands from the checkout in the reference environment.
+
+```bash
+python tools/replay.py C01 C02 C03 C04 C05
+python -m pytest -q tests/test_trajectories.py
+```
+
+A local checkout includes [the extracted numerical arrays](data/fulvene/). Each notebook checks the SHA-256 digest before use. In a clean external directory it requests the same data at [revision 7d066a2](https://github.com/Dilawars9/molecular-machine-learning/tree/7d066a2eaa68da774ea284861be4da606d390bd3/data/fulvene). C01 additionally loads three short raw excerpts. Newton-X, COLUMBUS and a GPU are unnecessary for analysis. Generating new trajectories is outside this replay. The optional [full rebuild](data/fulvene/README.md) starts with the single published ADJNAC tarball.
+
+The [Part C index](studies/C-trajectory-analysis/) lists the 13 CSV outputs. To retain them after a Colab session, download the files from the runtime's Files pane. The public notebooks include the last static figures. The interactive controls are constructed at run time.
+
+- The 120/40/40 split is by complete trajectory ID, including each path's truncated tail if present. IDs 3, 93 and 178 end before 60 fs. Every path has the full 40–50 fs outcome window. Different ensembles or branched trajectories require reviewing independence before reusing that split.
+- C02 and C03 subsample every tenth frame for fitting. C03 returns to the 0.1 fs grid to count cycles and switches by motif. C04 uses the complete available observations, with 2,000 whole-trajectory bootstrap draws (seed 604). Its time-dependent intervals are pointwise.
+- C05 uses observation times 0, 8 and 10 fs. It selects a penalty on validation only and keeps the training fit. The uncertainty interval uses 5,000 paired resamples of the 40 test cases (seed 707), conditional on the fitted model. The test suite independently rebuilds the features, labels, scikit-learn fit and probability scores.
+- The notebooks implement an analysis of a published simulation. The exact net direction counts match Table 2. The active fractions at 20 and 60 fs differ from Table 1's central values, as documented in C04. The bootstrap here quantifies sampling variation within the archive and cannot identify the authors' exact averaging convention.

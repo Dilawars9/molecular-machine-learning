@@ -1,4 +1,8 @@
-# Where the dipoles come from
+# Data and provenance
+
+[Part A · QM9](#where-the-dipoles-come-from) · [Part B · Potential surfaces](../calculations/) · [Part C · Newton-X](fulvene/)
+
+## Where the dipoles come from
 
 Ramakrishnan, Dral, Rupp and von Lilienfeld, [Quantum chemistry structures and properties of 134 kilo molecules](https://doi.org/10.1038/sdata.2014.22), Scientific Data 1, 140022 (2014). The authors' [Figshare collection](https://doi.org/10.6084/m9.figshare.c.978904.v5) supplies the [raw records](https://doi.org/10.6084/m9.figshare.978904_D12), [geometry checks](https://doi.org/10.6084/m9.figshare.978904_D10) and [field definitions](https://doi.org/10.6084/m9.figshare.978904_D7) under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Please cite the authors. This repository contributes the extraction, split and analysis.
 
@@ -33,3 +37,7 @@ The uncompressed NumPy archive has SHA-256 `259cd2d8cec213ef1ef85178ccc7b3edd560
 ## Part B · Rigid potential surfaces
 
 [Formaldehyde](formaldehyde.csv) and [ethanol](ethanol.csv) are independent PySCF calculations for this project. Their IDs are local to each scan. They have no relationship to a QM9 row. The [calculation protocol](../calculations/README.md) gives atom ordering, units, definitions of zero energy and instructions to regenerate the files. [Settings and convergence](scans.json) are saved separately.
+
+## Part C · Newton-X fulvene
+
+The [source record and rebuild instructions](fulvene/) cover all 200 h-adjusted fulvene trajectories from [Toldo et al.](https://doi.org/10.6084/m9.figshare.14446998.v1), adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The archive supplies coordinates, energies, electronic coefficients and event metadata alongside a short raw example. The [Part C index](../studies/C-trajectory-analysis/) maps each exported result to its calculation.

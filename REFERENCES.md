@@ -1,6 +1,6 @@
 # Data, methods and implementations
 
-[Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Reproduction](REPRODUCING.md)
+[Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Reproduction](REPRODUCING.md)
 
 ### A01 · Which physical quantity is being learned?
 
@@ -56,3 +56,31 @@
 - Rasmussen and Williams (2006). [Gaussian Processes for Machine Learning, chapter 2](https://gaussianprocess.org/gpml/chapters/RW2.pdf). Conditional Gaussian distributions and regression.
 - [Active learning in Gaussian process interpolation of potential energy surfaces](https://doi.org/10.1063/1.5051772). An application of adaptive design to molecular interaction energies.
 - [GaussianProcessRegressor source](https://github.com/scikit-learn/scikit-learn/blob/1.7.2/sklearn/gaussian_process/_gpr.py). Compare the covariance units of the diagonal term and the two triangular solves.
+
+## Part C · Nonadiabatic trajectories
+
+### C01 · Newton-X and the source calculation
+
+- Toldo, do Casal, Pinheiro and Barbatti (2021), [Fulvene DC-FSSH, v1](https://doi.org/10.6084/m9.figshare.14446998.v1). The [local data record](data/fulvene/) documents the h-adjusted archive, attribution, CC BY 4.0 declaration and conversion.
+- do Casal et al., [Fewest switches surface hopping with Baeck-An couplings](https://ore.eu/article/view/49). See the computational details for the Wigner selection and electronic time steps, Tables 1 and 2 for the population and transition counts, and Eq. 19 and Figure 7 for fulvene geometry.
+- Tully (1990), [Molecular dynamics with electronic transitions](https://doi.org/10.1063/1.459170). Barbatti et al., [Newton-X Platform](https://doi.org/10.1021/acs.jctc.2c00804). The archived text records determine the exact indexing in [our converter](tools/fulvene.py).
+
+### C02 · Geometry and projection
+
+- Kabsch (1978), [A discussion of the solution for the best rotation to relate two sets of vectors](https://doi.org/10.1107/S0567739478001680). See also [Principal component analysis](https://doi.org/10.1038/s43586-022-00184-w), Nature Reviews Methods Primers (2022).
+- [ULaMDyn article](https://doi.org/10.1039/D4DD00374H) and [worked fulvene analysis](https://ulamdyn.com/ulamdyn_walking-through.html). C02 checks the first three pair distances. C03 uses alternative descriptors and the full set of trajectories.
+
+### C03 · Clusters and comparisons
+
+- Lloyd (1982), [Least squares quantization in PCM](https://doi.org/10.1109/TIT.1982.1056489). Ester et al. (1996), [the DBSCAN paper](https://cdn.aaai.org/KDD/1996/KDD96-037.pdf). Hubert and Arabie (1985), [Comparing partitions](https://doi.org/10.1007/BF01908075).
+- [scikit-learn DBSCAN](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html) checks training core membership. Extending labels to new frames by distance to a fixed training core is a separate decision made in C03.
+
+### C04 · Hopping statistics and uncertainty
+
+- [do Casal et al., Figure 7](https://ore.eu/article/view/49) defines the geometric regions. Read the caption for the direction of the inequalities. The analysis here also compares all switches with the first switch on each path.
+- Efron (1979), [Bootstrap Methods: Another Look at the Jackknife](https://doi.org/10.1214/aos/1176344552). C04 resamples trajectory IDs jointly over all times, treating each trajectory as the independent unit.
+
+### C05 · Forecast evaluation
+
+- Hastie, Tibshirani and Friedman, [The Elements of Statistical Learning](https://doi.org/10.1007/978-0-387-84858-7), chapter 4. Compare the penalized likelihood with [scikit-learn logistic regression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html).
+- Gneiting and Raftery (2007), [Strictly Proper Scoring Rules, Prediction, and Estimation](https://doi.org/10.1198/016214506000001437). Saito and Rehmsmeier (2015), [precision–recall evaluation on imbalanced datasets](https://doi.org/10.1371/journal.pone.0118432). C05 separates the accuracy of probabilities from their ability to rank trajectories.

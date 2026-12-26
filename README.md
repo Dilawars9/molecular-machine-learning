@@ -1,8 +1,8 @@
 # Molecular Machine Learning
 
-Ten executable investigations follow molecular calculations from electronic structure to tested predictions. Each includes the full derivation, Python code, computed results and an interactive Colab notebook. Start with a CPU and run the cells in order.
+Fifteen executable investigations connect electronic structure, molecular machine learning and nonadiabatic dynamics. Each includes the full derivation, Python code, computed results and an interactive Colab notebook. Start with a CPU and run the cells in order.
 
-[Part A · Molecular properties](studies/A-molecular-properties/) · [Part B · Potential surfaces](studies/B-potential-surfaces/) · [Reproduce](REPRODUCING.md) · [References](REFERENCES.md)
+[Part A · Molecular properties](studies/A-molecular-properties/) · [Part B · Potential surfaces](studies/B-potential-surfaces/) · [Part C · Newton-X trajectories](studies/C-trajectory-analysis/) · [Reproduce](REPRODUCING.md) · [References](REFERENCES.md)
 
 ## Part A · Molecular properties across chemical space
 
@@ -90,11 +90,39 @@ We ran 441 rigid formaldehyde geometries and 72 rigid ethanol geometries at RHF/
 
 Each experiment tests a specific choice on the same reference calculations. The errors measure agreement with a rigid electronic energy scan. They do not establish the accuracy of the underlying electronic method, a fully relaxed barrier or a trajectory. [Open the complete Part B index](studies/B-potential-surfaces/) for the matching predictions and interactive controls.
 
+## Part C · Learning from nonadiabatic trajectories
+
+**Can the first 10 fs of motion tell us whether fulvene will twist 30–40 fs later?**
+
+Start with a harder measurement problem. TRAJ133 reports two apparently different active surfaces at 9.3 fs. By the end of C01 you can reconstruct exactly what happened. Follow the same molecules into a map of motion, test whether three clusters represent different pathways, then make an early prediction without using the answer in the inputs.
+
+The source is [Toldo et al., *Fulvene DC-FSSH*](https://doi.org/10.6084/m9.figshare.14446998.v1), the coupling-vector reference ensemble in [do Casal et al.](https://ore.eu/article/view/49). All five studies use the same **200 Newton-X trajectories and 120,152 saved frames**. A CPU runtime downloads a [39 MB extract](data/fulvene/) with energies, complex coefficients, coordinates and event records. No Newton-X installation or Colab Pro subscription is needed.
+
+![Fulvene hopping geometries showing 199 first switches and 273 total net downward switches colored by time](studies/C-trajectory-analysis/figures/C04-hopping-2.png)
+
+*Left, one first net downward switch per trajectory that switches. Right, every net downward switch. Selecting just the first event removes many of the later twisted structures. Dashed lines mark the paper’s 30° and 1.55 Å boundaries.*
+
+| Investigation | Calculation | Notebook |
+|---|---|---|
+| [C01 · Reading Newton-X](studies/C-trajectory-analysis/C01-newton-x.md) | Reconcile raw output, electronic amplitudes, incoming and outgoing states, energy conservation and missing frames. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/C-trajectory-analysis/C01-newton-x.ipynb) |
+| [C02 · Coordinates and motion](studies/C-trajectory-analysis/C02-motion.md) | Align the ring, calculate torsions and derive PCA by SVD. Measure the error in the reconstructed C5–C6 length. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/C-trajectory-analysis/C02-motion.ipynb) |
+| [C03 · Structural motifs](studies/C-trajectory-analysis/C03-motifs.md) | Implement k-means and density clustering. Change the metric, refit on fewer paths and locate switches at the original time resolution. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/C-trajectory-analysis/C03-motifs.ipynb) |
+| [C04 · Surface hopping](studies/C-trajectory-analysis/C04-hopping.md) | Separate active and electronic populations. Align 273 downward switches and bootstrap whole trajectories. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/C-trajectory-analysis/C04-hopping.ipynb) |
+| [C05 · Forecasting a twist](studies/C-trajectory-analysis/C05-forecast.md) | Fit a regularized logistic model from scratch. Assess probability calibration, ranking and uncertainty on 40 unseen paths. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/C-trajectory-analysis/C05-forecast.ipynb) |
+
+### What the trajectories show
+
+- **A saved state can hide events.** The accepted-event log contains 359 changes. Two cycles each contain a downward and an upward change, leaving 355 net switches. The net counts match the paper's Table 2. [Inspect the cycles](runs/C01-cycles.csv).
+- **A return to S₁ changes the meaning of population decay.** At 20 fs, 48 of the 77 trajectories on S₁ previously occupied S₀ at a saved frame. Our active fractions at 20 and 60 fs differ from the paper's Table 1 central estimates. [C04](studies/C-trajectory-analysis/C04-hopping.md) gives both comparisons, the observed denominators and the effect of early endings.
+- **Early prediction is uncertain.** On the 40 test trajectories, 11 reach the twist threshold during 40–50 fs. Logistic regression reduces mean log loss from 0.609 to 0.573 relative to training prevalence. The paired 95% bootstrap interval for the difference spans zero. [Inspect individual predictions](runs/C05-forecasts.csv) or [compare scores](runs/C05-scores.csv).
+
+[Part C reading order and controls](studies/C-trajectory-analysis/) · [Original output and license](data/fulvene/) · [Rebuild the data](tools/fulvene.py) · [Run the checks](tests/test_trajectories.py)
+
 ## Work with the evidence
 
 | Resource | Contents |
 |---|---|
-| [Properties](studies/A-molecular-properties/) · [Surfaces](studies/B-potential-surfaces/) | Direct notebook downloads and interactive controls |
+| [Properties](studies/A-molecular-properties/) · [Surfaces](studies/B-potential-surfaces/) · [Dynamics](studies/C-trajectory-analysis/) | Direct notebook downloads and interactive controls |
 | [Data provenance](data/) | Original record, source checksums, sampling decisions and exact split labels |
 | [Reusable Python](src/molml/dipole.py) | Feature queries, training-only scaling, ridge fit, prediction and tuning |
 | [Molecular coordinates](src/molml/surfaces.py) | Reusable formaldehyde, ethanol and dihedral functions |

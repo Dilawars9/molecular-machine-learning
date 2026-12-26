@@ -35,3 +35,5 @@ How many electronic calculations do we need to recover the shape of a molecular 
 | B04 | [Selections](../../runs/B04-paths.csv) · [Scores](../../runs/B04-metrics.csv) · [Final predictions](../../runs/B04-final.csv) | Whether paths are paired across policies and whether each withheld reference falls in its nominal interval |
 
 B02–B04 answer different questions using different sampling protocols and kernels. Their headline errors cannot rank the methods. The same electronic grid is reused throughout. The held-out cases evaluate specific reconstruction experiments on these scans. None tests transfer to a new molecule or establishes accuracy in molecular dynamics.
+
+[Continue to Part C · Learning from Newton-X trajectories](../C-trajectory-analysis/)
