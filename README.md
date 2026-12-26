@@ -1,8 +1,8 @@
 # Molecular Machine Learning
 
-Explore machine learning through electronic structure, molecular properties and nonadiabatic dynamics. The 23 chapters pair derivations with Python implementations, computed results and interactive notebooks. Each runs independently on a CPU.
+Explore machine learning through electronic structure, molecular properties and nonadiabatic dynamics. The 28 chapters pair derivations with Python implementations, computed results and interactive notebooks. Each runs independently on a CPU.
 
-[Start here · Foundations](studies/F-foundations/) · [Part A · Molecular properties](studies/A-molecular-properties/) · [Part B · Potential surfaces](studies/B-potential-surfaces/) · [Part C · Newton-X trajectories](studies/C-trajectory-analysis/) · [Reproduce](REPRODUCING.md) · [References](REFERENCES.md)
+[Start here · Foundations](studies/F-foundations/) · [Part A · Molecular properties](studies/A-molecular-properties/) · [Part B · Potential surfaces](studies/B-potential-surfaces/) · [Part C · Newton-X trajectories](studies/C-trajectory-analysis/) · [Part D · Neural potentials](studies/D-neural-potentials/) · [Reproduce](REPRODUCING.md) · [References](REFERENCES.md)
 
 ## Foundations · From a chemical measurement to an ML model
 
@@ -28,7 +28,7 @@ A model can reproduce every energy it saw during training and still give the wro
 ### Three paths through the calculations
 
 - **Molecular properties.** F01 and F05 establish how information enters the model. Follow [Part A](studies/A-molecular-properties/) from an electronic density to a predicted response. [F08](studies/F-foundations/F08-workflow.md) packages a screening model that accepts a SMILES string.
-- **Potential energy surfaces.** F02–F04 connect physical coordinates, derivatives and optimization. [Part B](studies/B-potential-surfaces/) then compares interpolation, extrapolation and the selection of new electronic calculations.
+- **Potential energy surfaces.** F02–F04 connect physical coordinates, derivatives and optimization. [Part B](studies/B-potential-surfaces/) then compares interpolation, extrapolation and the selection of new electronic calculations. Continue with [Part D](studies/D-neural-potentials/) to fit Cartesian forces and propagate nuclei.
 - **Excited states and dynamics.** F01, F05 and F07 establish the differences between structures, states and independent samples. [Part C](studies/C-trajectory-analysis/) follows 200 published Newton-X trajectories from the original output through hopping analysis and an early forecast.
 
 ## Part A · Molecular properties across chemical space
@@ -145,11 +145,31 @@ The source is [Toldo et al., *Fulvene DC-FSSH*](https://doi.org/10.6084/m9.figsh
 
 [Part C reading order and controls](studies/C-trajectory-analysis/) · [Original output and license](data/fulvene/) · [Rebuild the data](tools/fulvene.py) · [Run the checks](tests/test_trajectories.py)
 
+## Part D · From a learned energy to molecular motion
+
+Follow a ground-state formaldehyde calculation from a single set of nuclear coordinates to an 80 fs trajectory. The [reference data](data/forces/) contain 512 geometries displaced along all six vibrational modes, an analytic gradient at each geometry and 24 displaced energies for a finite-difference check. A second experiment turns the forces on ethanol into a torsional torque.
+
+| Read on GitHub | Calculation | Run |
+|---|---|---|
+| [D01 · Learning an energy](studies/D-neural-potentials/D01-backpropagation.md) | Trace a formaldehyde geometry through a network. Derive and check 385 gradients in NumPy, transfer the weights to PyTorch and select an Adam checkpoint. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/D-neural-potentials/D01-backpropagation.ipynb) |
+| [D02 · Forces and torques](studies/D-neural-potentials/D02-forces.md) | Differentiate distances, scaling and the network by hand. Compare with autograd, displaced quantum calculations and an ethanol torque. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/D-neural-potentials/D02-forces.ipynb) |
+| [D03 · Fitting energies and forces](studies/D-neural-potentials/D03-joint-training.md) | Differentiate a force loss with respect to a weight. Fit 18 matched models, compare learning curves and project a learned Hessian onto six RHF modes. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/D-neural-potentials/D03-joint-training.ipynb) |
+| [D04 · Molecular graphs](studies/D-neural-potentials/D04-messages.md) | Construct scalar and vector messages. Fit four graph models, bend formaldehyde and trace the corresponding operations in MACE source code. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/D-neural-potentials/D04-messages.ipynb) |
+| [D05 · Short molecular dynamics](studies/D-neural-potentials/D05-dynamics.md) | Implement velocity Verlet, cross-check against ASE and compare a joint fit and a softened control with direct PySCF propagation. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/D-neural-potentials/D05-dynamics.ipynb) |
+
+![Direct RHF checks on a learned trajectory and the C–H bond length from three independent propagations](studies/D-neural-potentials/figures/D05-dynamics-2.png)
+
+*The orange trajectory uses a deliberately softened potential. At a 0.25 fs step it conserves its own total energy more closely than the teal model over 80 fs. After just 6 fs its C–H distance misses the direct RHF calculation by 0.055 Å, compared with 0.00041 Å for the joint fit. The first two panels use nine snapshots of the joint trajectory. The right panel compares separately propagated trajectories over the first 6 fs.*
+
+All five chapters run independently on CPU. They use a compact network fitted to one molecule. D04 follows MACE in the source code without requiring its pretrained weights. D05 propagates a single ground-state surface. [Part C](studies/C-trajectory-analysis/) covers the separate problem of analyzing nonadiabatic trajectories.
+
+[Part D reading order and controls](studies/D-neural-potentials/) · [Reference calculations](calculations/forces.py) · [Reusable potential](src/molml/well.py) · [Frozen model](runs/D03-well.npz) · [Checks](tests/test_neural_potentials.py)
+
 ## Work with the evidence
 
 | Resource | Contents |
 |---|---|
-| [Foundations](studies/F-foundations/) · [Properties](studies/A-molecular-properties/) · [Surfaces](studies/B-potential-surfaces/) · [Dynamics](studies/C-trajectory-analysis/) | Direct notebook downloads and interactive controls |
+| [Foundations](studies/F-foundations/) · [Properties](studies/A-molecular-properties/) · [Surfaces](studies/B-potential-surfaces/) · [Newton-X](studies/C-trajectory-analysis/) · [Neural potentials](studies/D-neural-potentials/) | Direct notebook downloads and interactive controls |
 | [Data provenance](data/) | Original record, source checksums, sampling decisions and exact split labels |
 | [Reusable Python](src/molml/dipole.py) | Feature queries, training-only scaling, ridge fit, prediction and tuning |
 | [Screening code](src/molml/screening.py) · [Fitted model](runs/F08-model.json) | Apply a graph-based polarizability model and inspect its reasons for abstention |

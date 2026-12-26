@@ -1,10 +1,10 @@
 # Reproducing Molecular Machine Learning
 
-[Foundations](studies/F-foundations/) · [Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Input manifest](data/manifest.json) · [References](REFERENCES.md)
+[Foundations](studies/F-foundations/) · [Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Part D](studies/D-neural-potentials/) · [Input manifest](data/manifest.json) · [References](REFERENCES.md)
 
 ## Colab
 
-Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs ipywidgets, RDKit in F01, F05–F08 and Part A, and PySCF in F02, A01, A06 and B01. Each notebook loads public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
+Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs ipywidgets, RDKit in F01, F05–F08 and Part A, and PySCF in F02, A01, A06, B01, D04 and D05. Part D also uses PyTorch throughout and ASE in D05. Each notebook loads public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
 
 A fresh runtime avoids stale imports after package changes. If a widget is blank, rerun setup and the widget cell in order. The separate static plots and numerical assertions do not depend on widget input. A hash mismatch should be investigated against the [manifest](data/manifest.json) before continuing.
 
@@ -111,3 +111,36 @@ The [Part C index](studies/C-trajectory-analysis/) lists the 13 CSV outputs. To 
 - C02 and C03 subsample every tenth frame for fitting. C03 returns to the 0.1 fs grid to count cycles and switches by motif. C04 uses the complete available observations, with 2,000 whole-trajectory bootstrap draws (seed 604). Its time-dependent intervals are pointwise.
 - C05 uses observation times 0, 8 and 10 fs. It selects a penalty on validation only and keeps the training fit. The uncertainty interval uses 5,000 paired resamples of the 40 test cases (seed 707), conditional on the fitted model. The test suite independently rebuilds the features, labels, scikit-learn fit and probability scores.
 - The notebooks implement an analysis of a published simulation. The exact net direction counts match Table 2. The active fractions at 20 and 60 fs differ from Table 1's central values, as documented in C04. The bootstrap here quantifies sampling variation within the archive and cannot identify the authors' exact averaging convention.
+
+## Replaying D01–D05
+
+Run the five [neural potential investigations](studies/D-neural-potentials/) from the project root. Each notebook starts a fresh kernel. The default workflow needs CPU only. All notebooks use PyTorch, with PySCF in D04 and D05 and ASE in D05. The Colab setup uses its installed PyTorch when compatible. The local reference used PyTorch 2.9.1, ASE 3.27.0, PySCF 2.12.1 and float64 on the CPU.
+
+```bash
+python tools/replay.py D01 D02 D03 D04 D05
+python -m pytest -q tests/test_neural_potentials.py
+```
+
+The archived data and model are pinned at [8f6a46e](https://github.com/Dilawars9/molecular-machine-learning/tree/8f6a46e8fda453a855ad449e42faafb469c4b990). See the [data dictionary and rebuild command](data/forces/README.md) for the distinction between absolute energies, gradients and forces. The [generator](calculations/forces.py) is optional. It writes new records separately so replay cannot silently change the inputs. D04 and D05 run fresh electronic calculations even with these records present.
+
+- D01 and D02 train independently on identical energy labels. A validation checkpoint fixes the energy-only potential. Compare per-row energies across both chapters before interpreting the force errors. Empty stencil entries in `D02-torque.csv` are intentional. The central stencil only evaluates interpolation angles whose two neighbors are training angles.
+- D03 trains with three initialization seeds and three nested training sizes. It reserves the 384-geometry, seed 76, unit force weight model for propagation. Optimizer trajectories can vary with software and hardware. The chapter compares the refit to the archived function. D05 always reads [the original arrays](runs/D03-well.npz), whose SHA-256 is `5c48aecf59defd5b0e1b8d67cbe4ea86309bc540642c21e3fbc0e224a8aa6e7a`.
+- D04 fits four different readouts, chooses each ridge penalty on validation geometries, then evaluates a separate five-point RHF bending scan and the held-out batches. Pretrained weights are unnecessary.
+- D05 compares position and velocity updates against ASE. Six 80 fs propagations cover two potentials and three step sizes. The electronic comparison consists of nine fixed-geometry checks along one path and a separate 25-frame, 6 fs RHF trajectory. The snapshots at later times do not constitute an 80 fs RHF propagation.
+
+### Apply the fixed formaldehyde model
+
+After the editable installation above, run this code at the repository root. The [inference module](src/molml/well.py) and both D03 and D05 use the same internal coordinates and network. The checkpoint consists of numerical arrays only. The order C, O, H, H is part of the input convention. Use a leading batch dimension even for a single geometry.
+
+```python
+import numpy as np
+from molml.well import load_well, energy_forces
+
+model = load_well("runs/D03-well.npz")
+with np.load("data/forces/formaldehyde.npz", allow_pickle=False) as data:
+    xyz = data["R"][0:1]                  # (1, 4, 3) in Å
+energy, force = energy_forces(model, xyz)
+print(energy[0], force[0, 0])             # kcal/mol and kcal/mol/Å
+```
+
+The first training geometry gives about 3.05939 kcal/mol above the optimized minimum. Its carbon force is approximately (64.35, −28.83, 18.38) kcal/mol/Å. These are predictions from the archived network. The model assumes a single near-equilibrium well. A finite output offers no assurance of accuracy on distant structures.

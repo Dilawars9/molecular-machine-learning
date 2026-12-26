@@ -6,7 +6,7 @@ These are original gas-phase, neutral, closed-shell calculations with PySCF 2.12
 
 ## Formaldehyde
 
-The coordinate origin is carbon. In the symmetry plane set oxygen at $(r,0,0)$ and the two hydrogens at $(x,\pm y,0)$. Solve for zero derivatives along $r,x,y$ and check every Cartesian component of the analytic gradient. The optimized energy is −113.8656852629 Hartree. The largest residual gradient is below $10^{-7}$ Hartree/bohr. The [analytic Hessian and vibrational analysis](https://pyscf.org/pyscf_api_docs/pyscf.hessian.html) give six positive vibrational wavenumbers near 1335, 1383, 1680, 2030, 3157 and 3230 inverse centimetres. They are unscaled harmonic calculations.
+At equilibrium carbon is at the coordinate origin. In the symmetry plane set oxygen at $(r,0,0)$ and the two hydrogens at $(x,\pm y,0)$. Solve for zero derivatives along $r,x,y$ and check every Cartesian component of the analytic gradient. The optimized energy is −113.8656852629 Hartree. The largest residual gradient is below $10^{-7}$ Hartree/bohr. The [analytic Hessian and vibrational analysis](https://pyscf.org/pyscf_api_docs/pyscf.hessian.html) give six positive vibrational wavenumbers near 1335, 1383, 1680, 2030, 3157 and 3230 inverse centimetres. They are unscaled harmonic calculations.
 
 In the space orthogonal to rigid translations and rotations diagonalize $M^{-1/2}HM^{-1/2}$. The unit eigenvectors $u_j$ and eigenvalues $k_j$ give the quadratic energy in Hartree as $\sum_j k_j q_j^2/2$. Use masses in u and displacements in bohr. For independent standard normal numbers $a_j$ set
 

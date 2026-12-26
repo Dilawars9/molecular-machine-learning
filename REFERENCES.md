@@ -1,6 +1,6 @@
 # Data, methods and implementations
 
-[Foundations](studies/F-foundations/) · [Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Reproduction](REPRODUCING.md)
+[Foundations](studies/F-foundations/) · [Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Part D](studies/D-neural-potentials/) · [Reproduction](REPRODUCING.md)
 
 ## Foundations · Sources alongside the calculations
 
@@ -126,3 +126,27 @@ The implementations connect [regression tree splitting](https://scikit-learn.org
 
 - Hastie, Tibshirani and Friedman, [The Elements of Statistical Learning](https://doi.org/10.1007/978-0-387-84858-7), chapter 4. Compare the penalized likelihood with [scikit-learn logistic regression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html).
 - Gneiting and Raftery (2007), [Strictly Proper Scoring Rules, Prediction, and Estimation](https://doi.org/10.1198/016214506000001437). Saito and Rehmsmeier (2015), [precision–recall evaluation on imbalanced datasets](https://doi.org/10.1371/journal.pone.0118432). C05 separates the accuracy of probabilities from their ability to rank trajectories.
+
+## Part D · Learning forces and propagating nuclei
+
+The new [formaldehyde and ethanol records](data/forces/) come from the [PySCF calculation script](calculations/forces.py). Compare the [analytic RHF gradient](https://pyscf.org/_modules/pyscf/grad/rhf.html) with the [mass weighting and projection in harmonic analysis](https://pyscf.org/_modules/pyscf/hessian/thermo.html). The same electronic reference is used throughout Part D.
+
+### D01 · One neural update
+
+[Rumelhart, Hinton and Williams (1986)](https://doi.org/10.1038/323533a0) explain the reverse propagation of error. [Glorot and Bengio (2010)](https://proceedings.mlr.press/v9/glorot10a.html) motivate the scale of the initial weights. Compare the moment recurrences in [Kingma and Ba, Adam](https://arxiv.org/abs/1412.6980) with the [optimizer implementation](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/optim/adam.py) and the storage convention of [PyTorch linear layers](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/nn/modules/linear.py).
+
+### D02 · Cartesian and generalized forces
+
+[Pulay (1969)](https://doi.org/10.1080/00268976900100941) explains derivatives with moving basis functions. [Chmiela et al. (2017)](https://doi.org/10.1126/sciadv.1603015) develop an energy-conserving force field through gradient-domain learning. Compare that strategy with the use of [automatic differentiation](https://docs.pytorch.org/docs/stable/generated/torch.autograd.grad.html) on the energy in D02. The [ethanol path](src/molml/surfaces.py) also appears in [F02](studies/F-foundations/F02-functions.md).
+
+### D03 · Joint supervision
+
+[Schütt et al. (2018)](https://doi.org/10.1063/1.5019779) discuss joint prediction of energies and forces by an atomistic network. D03 uses its own well-specific architecture to isolate the force contribution. [Liu and Nocedal (1989)](https://doi.org/10.1007/BF01589116) explain limited-memory BFGS. Follow the line search and repeated closure calls in the [optimizer source](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/optim/lbfgs.py).
+
+### D04 · Equivariant messages
+
+[SchNet](https://arxiv.org/abs/1706.08566) constructs filters from continuous distances. [PaiNN](https://proceedings.mlr.press/v139/schutt21a.html) carries scalar and vector channels. [MACE](https://arxiv.org/abs/2206.07697) generalizes these ideas through higher-order equivariant messages. D04 links its contractions to the [MACE interaction blocks](https://github.com/ACEsuit/mace/blob/v0.3.13/mace/modules/blocks.py). [MACE-OFF](https://doi.org/10.1021/jacs.4c07099) illustrates how the electronic reference and chemical coverage enter a transferable model.
+
+### D05 · Trajectories and numerical checks
+
+[Swope et al. (1982)](https://doi.org/10.1063/1.442716) give the velocity form of Verlet integration. [Hairer, Lubich and Wanner (2003)](https://doi.org/10.1017/S0962492902000144) treat its geometric and long-time behavior. Check the [ASE implementation](https://docs.ase-lib.org/_modules/ase/md/verlet.html) together with [ASE units](https://docs.ase-lib.org/ase/units.html). [Fu et al.](https://arxiv.org/abs/2210.07237) compare force errors with observables and stability in simulation.
