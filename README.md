@@ -160,3 +160,7 @@ The source is [Toldo et al., *Fulvene DC-FSSH*](https://doi.org/10.6084/m9.figsh
 | [References](REFERENCES.md) | Primary data, methods and links to library implementations |
 
 For a new system, start by specifying which information will actually be available at prediction time. The entire investigation changes if the input is a geometry, a trajectory or an electronic state. The key decision is which observations must stay together when testing transfer.
+
+## Reuse and attribution
+
+Original code, including notebook code, uses the [MIT License](LICENSE-MIT). Original explanations, derivations and teaching figures use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [how to credit a chapter and reuse the QM9 and Newton-X data](LICENSE.md).
