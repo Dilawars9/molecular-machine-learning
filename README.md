@@ -1,8 +1,35 @@
 # Molecular Machine Learning
 
-Fifteen executable investigations connect electronic structure, molecular machine learning and nonadiabatic dynamics. Each includes the full derivation, Python code, computed results and an interactive Colab notebook. Start with a CPU and run the cells in order.
+Explore machine learning through electronic structure, molecular properties and nonadiabatic dynamics. The 23 chapters pair derivations with Python implementations, computed results and interactive notebooks. Each runs independently on a CPU.
 
-[Part A · Molecular properties](studies/A-molecular-properties/) · [Part B · Potential surfaces](studies/B-potential-surfaces/) · [Part C · Newton-X trajectories](studies/C-trajectory-analysis/) · [Reproduce](REPRODUCING.md) · [References](REFERENCES.md)
+[Start here · Foundations](studies/F-foundations/) · [Part A · Molecular properties](studies/A-molecular-properties/) · [Part B · Potential surfaces](studies/B-potential-surfaces/) · [Part C · Newton-X trajectories](studies/C-trajectory-analysis/) · [Reproduce](REPRODUCING.md) · [References](REFERENCES.md)
+
+## Foundations · From a chemical measurement to an ML model
+
+A model can reproduce every energy it saw during training and still give the wrong force between those geometries. The foundations follow examples like this from the electronic calculation to the fitted equation, the code and the experiment that exposes its limitations. They assume familiarity with molecular structure and electronic energies. The machine learning and its mathematics are developed along the way.
+
+[Begin with F01](studies/F-foundations/F01-landscape.md) · [Open F01 in Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/F-foundations/F01-landscape.ipynb) · [All foundation notebooks and data](studies/F-foundations/)
+
+![Two periodic energy models coincide at the twelve training geometries but predict different torques between them](studies/F-foundations/figures/F02-functions-2.png)
+
+*The same 12 ethanol training angles constrain both curves. At 37°, the teal model gives 1.829 kcal/mol per radian, nearly identical to the PySCF gradient projection. The orange model gives 0.397. [Explore the extra ripple in F02](studies/F-foundations/F02-functions.md).*
+
+| Read on GitHub | Exploration | Run interactively |
+|---|---|---|
+| [F01 · ML in computational chemistry](studies/F-foundations/F01-landscape.md) | Start with two dipoles, fit a conditional mean, then change the unit of observation from a molecule to a geometry and a trajectory. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/F-foundations/F01-landscape.ipynb) |
+| [F02 · Physical and learned functions](studies/F-foundations/F02-functions.md) | Fit a periodic ethanol potential to 12 energies. Test its torque against a new PySCF analytic gradient at 37°. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/F-foundations/F02-functions.ipynb) |
+| [F03 · Mathematics of molecular learning](studies/F-foundations/F03-mathematics.md) | Use formaldehyde to derive conditional variance, the geometry of least squares, singular vectors and gradients. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/F-foundations/F03-mathematics.ipynb) |
+| [F04 · Training and regularization](studies/F-foundations/F04-optimization.md) | Watch gradient descent move through the energy fit. Explore step size, feature scaling, early stopping and ridge shrinkage. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/F-foundations/F04-optimization.ipynb) |
+| [F05 · Molecular representations](studies/F-foundations/F05-representations.md) | Construct fingerprints, inspect collisions, and rotate and reflect a molecule to separate invariant scalars from equivariant vectors. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/F-foundations/F05-representations.ipynb) |
+| [F06 · Learning algorithms](studies/F-foundations/F06-algorithms.md) | Predict one electronic response using ridge, a regression tree, a radial basis and a neural network. Derive backpropagation and compare the fits. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/F-foundations/F06-algorithms.ipynb) |
+| [F07 · Validation and uncertainty](studies/F-foundations/F07-validation.md) | Measure leakage caused by rotated copies. Calibrate a dipole interval and track what happens when a chemical family changes. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/F-foundations/F07-validation.ipynb) |
+| [F08 · A complete molecular workflow](studies/F-foundations/F08-workflow.md) | Define a screening target from field derivatives, learn graph increments and save a reusable predictor that can decline an estimate. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-machine-learning/blob/main/studies/F-foundations/F08-workflow.ipynb) |
+
+### Three paths through the calculations
+
+- **Molecular properties.** F01 and F05 establish how information enters the model. Follow [Part A](studies/A-molecular-properties/) from an electronic density to a predicted response. [F08](studies/F-foundations/F08-workflow.md) packages a screening model that accepts a SMILES string.
+- **Potential energy surfaces.** F02–F04 connect physical coordinates, derivatives and optimization. [Part B](studies/B-potential-surfaces/) then compares interpolation, extrapolation and the selection of new electronic calculations.
+- **Excited states and dynamics.** F01, F05 and F07 establish the differences between structures, states and independent samples. [Part C](studies/C-trajectory-analysis/) follows 200 published Newton-X trajectories from the original output through hopping analysis and an early forecast.
 
 ## Part A · Molecular properties across chemical space
 
@@ -122,13 +149,14 @@ The source is [Toldo et al., *Fulvene DC-FSSH*](https://doi.org/10.6084/m9.figsh
 
 | Resource | Contents |
 |---|---|
-| [Properties](studies/A-molecular-properties/) · [Surfaces](studies/B-potential-surfaces/) · [Dynamics](studies/C-trajectory-analysis/) | Direct notebook downloads and interactive controls |
+| [Foundations](studies/F-foundations/) · [Properties](studies/A-molecular-properties/) · [Surfaces](studies/B-potential-surfaces/) · [Dynamics](studies/C-trajectory-analysis/) | Direct notebook downloads and interactive controls |
 | [Data provenance](data/) | Original record, source checksums, sampling decisions and exact split labels |
 | [Reusable Python](src/molml/dipole.py) | Feature queries, training-only scaling, ridge fit, prediction and tuning |
+| [Screening code](src/molml/screening.py) · [Fitted model](runs/F08-model.json) | Apply a graph-based polarizability model and inspect its reasons for abstention |
 | [Molecular coordinates](src/molml/surfaces.py) | Reusable formaldehyde, ethanol and dihedral functions |
 | [Results](runs/) | Each held-out prediction, signed residual, nearest training identity and summary metrics |
 | [Reproduction](REPRODUCING.md) | Reference environment, execution commands and validation boundaries |
-| [Tests](tests/test_study.py) | Numerical comparisons, invariance checks, held-out label isolation and artifact checks |
+| [Tests](tests/) · [Foundations checks](tests/test_foundations.py) | Numerical comparisons, invariance checks, held-out label isolation and artifact checks |
 | [References](REFERENCES.md) | Primary data, methods and links to library implementations |
 
 For a new system, start by specifying which information will actually be available at prediction time. The entire investigation changes if the input is a geometry, a trajectory or an electronic state. The key decision is which observations must stay together when testing transfer.

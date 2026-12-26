@@ -1,6 +1,46 @@
 # Data, methods and implementations
 
-[Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Reproduction](REPRODUCING.md)
+[Foundations](studies/F-foundations/) · [Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Reproduction](REPRODUCING.md)
+
+## Foundations · Sources alongside the calculations
+
+### F01 · Learning tasks in computational chemistry
+
+[Butler et al., Machine learning for molecular and materials science](https://doi.org/10.1038/s41586-018-0337-2) introduces the range of scientific tasks. F01 puts three examples side by side, calculated properties from [QM9](https://doi.org/10.1038/sdata.2014.22), a [PySCF ethanol scan](calculations/) and [Toldo et al.'s fulvene trajectories](https://doi.org/10.6084/m9.figshare.14446998.v1). [Ahneman et al.](https://pubmed.ncbi.nlm.nih.gov/29449509/) supply the experimental counterpart in C–N coupling.
+
+- [Δ-learning](https://doi.org/10.1021/acs.jctc.5b00099) targets a correction to a cheaper method. [ANI-1ccx](https://doi.org/10.1038/s41467-019-10827-4) shows transfer to a different level of electronic structure. [Active sampling](https://doi.org/10.1063/1.5023802) changes which labels are requested.
+- [MolCLR](https://doi.org/10.1038/s42256-022-00447-x) illustrates self-supervision, [MolE](https://doi.org/10.1038/s41467-024-53751-y) illustrates graph pretraining, and [REINVENT 4](https://doi.org/10.1186/s13321-024-00812-5) illustrates generative design and reward-driven optimization.
+- [Machine learning and excited-state molecular dynamics](https://doi.org/10.1088/2632-2153/ab9c3e) provides the broader context for [SchNarc with SHARC](https://doi.org/10.1021/acs.jpclett.0c00527) and [MELTS with Newton-X](https://doi.org/10.1021/acs.jctc.5c01454). [The Newton-X MELTS tutorial](https://light-and-molecules.gitlab.io/newton-x-package/tutorial/active_learning_melts/) shows the simulation workflow. The notebook uses existing dynamics for analysis.
+
+### F02 · From a periodic coordinate to a derivative
+
+Compare the role of torsional harmonics in [OPLS-AA](https://doi.org/10.1021/ja9621760) with the complete rigid energy cut fitted in F02. [Discrete Fourier and cosine transforms](https://www.d.umn.edu/~mhampton/NA/DFT/) explain the sampling identities. [PySCF gradients](https://pyscf.org/pyscf_api_docs/pyscf.grad.html) provide a reference at a new angle. [Chmiela et al.](https://doi.org/10.1126/sciadv.1603015) and [Unke et al.](https://doi.org/10.1021/acs.chemrev.0c01111) connect the derivative test to force learning.
+
+### F03 · Mathematical tools
+
+[Boyd and Vandenberghe, Introduction to Applied Linear Algebra](https://stanford.edu/~boyd/vmls/) develops vector spaces and least squares. [Strang's lecture on singular value decomposition](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-29-singular-value-decomposition/) explains the projection argument. [Conditional expectation and variance](https://www.probabilitycourse.com/chapter5/5_1_5_conditional_expectation.php) gives the statistical interpretation of averaging over missing displacements.
+
+### F04 · Learning by optimization
+
+[Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/) develops the quadratic objective and descent methods. [Hoerl and Kennard](https://doi.org/10.1080/00401706.1970.10488634) introduce ridge shrinkage. [The scikit-learn objective](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html) uses a sum of squares. F04 converts the penalty from a mean-loss convention before comparing solutions.
+
+### F05 · Descriptors and transformation laws
+
+[Rogers and Hahn](https://doi.org/10.1021/ci100050t) describe extended-connectivity fingerprints. The explicitly enumerated local tags in F05 are a teaching implementation. Compare them with [RDKit’s Morgan implementation](https://www.rdkit.org/docs/cppapi/namespaceRDKit_1_1MorganFingerprints.html). [Behler's symmetry functions](https://doi.org/10.1063/1.3553717) motivate radial features. [PhysNet](https://arxiv.org/abs/1902.08408) and [PaiNN](https://proceedings.mlr.press/v139/schutt21a.html) illustrate how molecular networks handle different observables.
+
+### F06 · Comparing learners
+
+The implementations connect [regression tree splitting](https://scikit-learn.org/stable/modules/tree.html), [PCA](https://doi.org/10.1038/s43586-022-00184-w), [Lloyd's algorithm](https://doi.org/10.1109/TIT.1982.1056489), [radial basis networks](https://www.complex-systems.com/abstracts/v02_i03_a05/) and [backpropagation](https://doi.org/10.1038/323533a0). [An Introduction to Statistical Learning](https://doi.org/10.1007/978-1-0716-1418-1) is a useful companion for model comparison.
+
+### F07 · Uncertainty on an unfamiliar chemical family
+
+[Rupp et al.](https://doi.org/10.1103/PhysRevLett.108.058301) introduce Coulomb-matrix representations in molecular learning. [Sheridan](https://doi.org/10.1021/ci400084k) examines prospective prediction using time splits. F07 changes the chemical family instead. [Angelopoulos and Bates](https://arxiv.org/abs/2107.07511) explain the split conformal rank and the exchangeability condition behind a coverage guarantee.
+
+### F08 · Reproducible screening
+
+[Finite-field response theory](https://manual.q-chem.com/5.2/Ch11.S14.html) connects derivatives and units. [Atomic polarizability tensors](https://doi.org/10.1021/jp011135%2B) motivate examining additive hypotheses. The fitted graph coefficients are statistical increments. [The RDKit Book](https://rdkit.org/docs/RDKit_Book.html) defines the graph processing conventions. [Model cards](https://arxiv.org/abs/1810.03993) motivate reporting intended use, failures and abstentions alongside performance.
+
+## Part A · Molecular properties
 
 ### A01 · Which physical quantity is being learned?
 
@@ -34,6 +74,8 @@
 ### A06 · Static response
 
 - Compare the [QM9 property ordering](https://doi.org/10.6084/m9.figshare.978904_D7) to [the extraction code](tools/geometry.py). For the independent derivative check see [PySCF core Hamiltonian and dipole routines](https://pyscf.org/_modules/pyscf/scf/hf.html).
+
+## Part B · Potential surfaces
 
 ### B01 · Geometry, symmetry and electronic calculations
 

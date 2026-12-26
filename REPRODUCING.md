@@ -1,10 +1,10 @@
 # Reproducing Molecular Machine Learning
 
-[Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Input manifest](data/manifest.json) · [References](REFERENCES.md)
+[Foundations](studies/F-foundations/) · [Part A](studies/A-molecular-properties/) · [Part B](studies/B-potential-surfaces/) · [Part C](studies/C-trajectory-analysis/) · [Input manifest](data/manifest.json) · [References](REFERENCES.md)
 
 ## Colab
 
-Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs ipywidgets, RDKit in Part A, and PySCF in A01, A06 and B01. Each notebook loads public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
+Open any Colab link in the [README](README.md) and select a CPU runtime. Run all cells in order, including setup. The setup installs ipywidgets, RDKit in F01, F05–F08 and Part A, and PySCF in F02, A01, A06 and B01. Each notebook loads public data files by immutable Git revision and checks their SHA-256 hashes. No Google Drive mount is used. A03 produces `predictions.csv` and `metrics.csv` in the session directory. Download those files before deleting the runtime to keep them.
 
 A fresh runtime avoids stale imports after package changes. If a widget is blank, rerun setup and the widget cell in order. The separate static plots and numerical assertions do not depend on widget input. A hash mismatch should be investigated against the [manifest](data/manifest.json) before continuing.
 
@@ -44,11 +44,31 @@ The example assumes neutral, ordinary-valence H/C/N/O/F systems in this size reg
 
 ## Evidence and limitations
 
-- The local runs executed all fifteen notebooks in separate kernels. A second replay outside the checkout fetched the pinned files and exercised alternate widget settings. The hosted Colab environment is a separate runtime.
+- The local runs executed all 23 notebooks in separate kernels. A second replay outside the checkout fetched the pinned files and exercised alternate widget settings. The hosted Colab environment is a separate runtime.
 - `tools/extract.py` regenerates the shared module from matching annotated cells. Use it after changing those cells. The tests also compare each reading copy with the notebook sources.
 - In Part A, the original two files support A01–A03 and A05. A04 and A06 also read the 2.3 MB geometry archive. Only [rebuilding the sample](data/README.md) requires the original archive.
 - `runs/predictions.csv` contains 1,297 test molecules. `graph` is linear ridge on counts of graph environments, not a graph neural network. The `residual_D` column uses graph prediction minus reference. The nearest training neighbor uses Euclidean distance on training-standardized, nonconstant graph features. Ties may affect the identity selected.
 - Output bytes can change with plot fonts, library releases, BLAS and last-digit rounding. Tests compare numerical values with tolerances. The checks do not validate experimental accuracy, other chemical families, different quantum methods or new sampling regimes.
+
+## Replaying F01–F08
+
+Each chapter stands alone. Run from the repository root after installing the reference environment.
+
+```bash
+python tools/replay.py F01 F02 F03 F04 F05 F06 F07 F08
+python -m pytest -q tests/test_foundations.py
+```
+
+The [Foundations index](studies/F-foundations/) lists every notebook, control and numerical output. In a clean external directory the notebooks load public data from [revision 6dbdc5d](https://github.com/Dilawars9/molecular-machine-learning/tree/6dbdc5df69c4b708f9b8b63325baa835bf019094/data). In a local checkout they verify the same digests against disk. The Python code is embedded in each notebook. Run the widget cell to activate the controls. GitHub shows the static reference view.
+
+- **F01.** The largest download in the foundations is the 39 MB [Newton-X extract](data/fulvene/), alongside [QM9](data/) and ethanol. All 200 paths contribute to the first 50 fs. The property model uses only training dipoles. The dynamics section independently reads active surfaces from the archived arrays.
+- **F02.** The notebook runs three new PySCF single points and one analytic gradient. The center is 37°, and the finite-difference neighbors are displaced by 0.0001 **radian**. The pinned ethanol table supplies the energy zero. The fitted model sees twelve training angles. The validation and test angles are grouped under reflection.
+- **F03–F04.** Retain one member of every formaldehyde reflection pair. Split all 231 remaining structures by entire C–O lengths into 143 training, 44 validation and 44 test geometries. Fit scales using training rows. Penalties in the reference library are multiplied by 143 to match the notebook objective.
+- **F05–F06.** A fingerprint collision concerns the exact encoding used. Changing the vocabulary, ordering or RDKit release can change it. The four response models in F06 share inputs and partitions. The neural checkpoints are different stages of one training run.
+- **F07.** The leakage demonstration uses copies of training molecules only. The subsequent seven-neighbor predictor reserves the validation molecules for calibration. It uses the 589th smallest absolute calibration residual for 90% nominal coverage. Evaluate the random and nitrile groups separately.
+- **F08.** The [saved JSON](runs/F08-model.json) contains the ordered graph patterns, regression coefficients and support checks. The [inference module](src/molml/screening.py) uses the same encoder, leverage and restore functions as the notebook. A test compares their Python syntax trees and checks the restored decisions for all 1,297 test inputs. The shipped model requires RDKit 2025.09.3. A notebook run with another version writes an artifact for that environment. Revalidate the features and screening decisions before transferring it.
+
+The [foundation tests](tests/test_foundations.py) reconstruct selected results with independent calculations, including Chebyshev fitting of the cosine series, spectral projections, a separate ridge fit, uncertainty coverage and model reload. All eight notebooks were also executed locally from temporary directories with downloads from the pinned public location. This tests the standalone data path. Google's hosted Colab runtime may use different library versions.
 
 ## Replaying A04–A06
 
