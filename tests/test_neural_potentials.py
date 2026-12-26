@@ -208,6 +208,10 @@ def test_reading_copy_and_pinned_inputs(key):
     nodes = {}
     for cell in book.cells:
         assert cell.source in md
+        if cell.cell_type=="markdown":
+            for tex in re.findall(r"\$\$?([^$]+?)\$\$?",cell.source):
+                # These combinations can trigger emphasis inside GitHub math.
+                assert not re.search(r"['*]_|_\*|\{\*,",tex), tex
         if cell.cell_type=="code":
             assert cell.execution_count and not any(o.output_type=="error" for o in cell.outputs)
             for node in ast.parse(cell.source).body:

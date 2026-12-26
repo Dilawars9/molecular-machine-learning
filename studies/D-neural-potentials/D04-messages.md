@@ -190,7 +190,7 @@ $$
 \mathbf V_{ia}=\sum_{j\ne i}m_{ij,a}\mathbf u_{ij}.
 $$
 
-For any orthogonal transformation $Q$ and translation $t$, $R'_i=QR_i+t$ gives $d'_{ij}=Qd_{ij}$ and preserves its length. This makes $S$ invariant and $\mathbf V$ equivariant, meaning $\mathbf V'_{ia}=Q\mathbf V_{ia}$. The distinction is useful. A vector can hold directional information while changing its components with the axes.
+For any orthogonal transformation $Q$ and translation $t$, $\widetilde R_i=QR_i+t$ gives $\widetilde d_{ij}=Qd_{ij}$ and preserves its length. This makes $S$ invariant and $\mathbf V$ equivariant, meaning $\widetilde{\mathbf V}_{ia}=Q\mathbf V_{ia}$. The distinction is useful. A vector can hold directional information while changing its components with the axes.
 
 An energy must be a scalar. The inner product of two aggregated vectors removes dependence on the axes but preserves angles between neighbors.
 
@@ -198,7 +198,7 @@ $$
 \begin{aligned}
 G_{iab}&=\mathbf V_{ia}\cdot\mathbf V_{ib}\\
 &=\sum_{j,k\ne i}m_{ij,a}m_{ik,b}
-  \left(\mathbf u_{ij}\cdot\mathbf u_{ik}\right)\\
+\left(\mathbf u_{ij}\cdot\mathbf u_{ik}\right)\\
 &=\sum_{j,k\ne i}m_{ij,a}m_{ik,b}\cos\theta_{jik}.
 \end{aligned}
 $$
