@@ -1,0 +1,25 @@
+{
+  "pyscf": "2.12.1",
+  "basis": "6-31g*",
+  "spherical": true,
+  "method": "RHF",
+  "conv_tol": 1e-11,
+  "max_cycle": 100,
+  "kcal_per_hartree": 627.509474,
+  "failures": [],
+  "formaldehyde": {
+    "anchor": [
+      1.2,
+      0.0
+    ],
+    "E0_hartree": -113.86509843219778,
+    "points": 441
+  },
+  "ethanol": {
+    "anchor": [
+      -180
+    ],
+    "E0_hartree": -154.0732844804022,
+    "points": 72
+  }
+}
